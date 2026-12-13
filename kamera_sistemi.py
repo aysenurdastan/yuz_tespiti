@@ -2,7 +2,7 @@
 Gerçek Zamanlı Yüz Tespiti ve Tanıma Kamera Sistemi
 ---------------------------------------------------
 Bu sistem:
-1. 'benim_fotograf.jpg' dosyasındaki referans yüzü derin öğrenme (YuNet + SFace) ile analiz eder.
+1. 'fotograf.jpg' dosyasındaki referans yüzü derin öğrenme (YuNet + SFace) ile analiz eder.
 2. Web kamerası akışını açarak gerçek zamanlı yüz tespiti yapar.
 3. Kameradaki yüzleri fotoğraftaki hedef kişiyle karşılaştırır (Embedding Cosine Similarity).
 4. Hedef kişi algılandığında yeşil çerçeve ve benzerlik skoru ile bildirir.
