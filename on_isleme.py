@@ -167,4 +167,4 @@ def goruntu_on_isleme(resim_yolu, cikti_klasoru="on_isleme_sonuclari"):
     }
 
 if __name__ == "__main__":
-    goruntu_on_isleme("benim_fotograf.jpg")
+    goruntu_on_isleme("fotograf.jpg")
