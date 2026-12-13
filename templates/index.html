@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+</html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yapay Zeka Destekli Yüz Tespit & Doğrulama Sistemi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 15% 20%, #111425 0%, #080a10 100%);
+      --card-bg: rgba(22, 27, 46, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-blur: blur(16px);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.4);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Üst Başlık Çubuğu */
+    header {
+      padding: 1.2rem 2.5rem;
+      background: rgba(13, 16, 27, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+    }
+
+    .brand-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #ffffff;
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #ffffff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      color: #34d399;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+
+    /* Ana Düzen */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 2rem;
+    }
+
+    /* Video Akışı Alanı */
+    .stream-container {
+      background: var(--card-bg);
+      backdrop-filter: var(--card-blur);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .stream-header {
+      padding: 1rem 1.5rem;
+      background: rgba(10, 13, 22, 0.6);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .stream-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stream-stats {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-pill strong {
+      color: #ffffff;
+    }
+
+    .video-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .stream-controls {
+      padding: 1rem 1.5rem;
+      background: rgba(10, 13, 22, 0.6);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Butonlar */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 1.3rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 15px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Sağ Bilgi ve Kontrol Paneli */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: var(--card-blur);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Referans Yüz Kartı */
+    .reference-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      border-radius: 24px;
+      padding: 4px;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .avatar-wrapper.match-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 0 35px var(--success-glow);
+      transform: scale(1.03);
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-detected {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .badge-waiting {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+    }
+
+    .badge-matched {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Canlı Benzerlik Çubuğu */
+    .similarity-box {
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 9999px;
+      transition: width 0.25s ease-out, background 0.3s;
+    }
+
+    /* Kontrol Kartı */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
+    }
+
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .info-list li {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding-bottom: 0.4rem;
+    }
+
+    .info-list strong {
+      color: var(--text-main);
+    }
+
+    /* Bildirim Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(16, 185, 129, 0.9);
+      color: #ffffff;
+      padding: 0.8rem 1.4rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Üst Başlık -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>FaceGuard AI Kamera Sistemi</h1>
+        <p>YuNet & SFace Derin Öğrenme Mimarisi</p>
+      </div>
+    </div>
+    <div class="header-badge">
+      <span class="status-dot"></span>
+      <span>Kamera Akışı Aktif</span>
+    </div>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main>
+    <!-- Canlı Kamera Görüntüsü -->
+    <section class="stream-container">
+      <div class="stream-header">
+        <div class="stream-title">
+          <span>Canlı Video Beslemesi</span>
+        </div>
+        <div class="stream-stats">
+          <div class="stat-pill">FPS: <strong id="val-fps">0</strong></div>
+          <div class="stat-pill">Yüz Sayısı: <strong id="val-face-count">0</strong></div>
+        </div>
+      </div>
+
+      <div class="video-viewport">
+        <img id="video-stream" src="/video_feed" alt="Kamera Akışı">
+      </div>
+
+      <div class="stream-controls">
+        <button id="btn-snapshot" class="btn btn-primary" onclick="fotografCek()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 9a3 3 0 100 6 3 3 0 000-6zm-9 3a9 9 0 1118 0 9 9 0 01-18 0z" />
+          </svg>
+          Anlık Kareyi Kaydet
+        </button>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">
+          Kamera: 0 (DShow / Varsayılan Web Kamerası)
+        </span>
+      </div>
+    </section>
+
+    <!-- Sağ Kontrol ve Hedef Bilgi Paneli -->
+    <aside class="sidebar">
+
+      <!-- Hedef Kişi Kartı -->
+      <div class="card reference-card">
+        <div class="card-title" style="width: 100%;">
+          <span>Hedef Referans Yüz</span>
+          <span style="font-size: 0.75rem; color: #60a5fa;">benim_fotograf.jpg</span>
+        </div>
+
+        <div id="avatar-box" class="avatar-wrapper">
+          <img class="avatar-img" src="/referans_resim" alt="Hedef Yüz">
+        </div>
+
+        <div id="target-status" class="badge-detected badge-waiting">
+          <span id="target-status-text">Hedef Kişi Aranıyor...</span>
+        </div>
+
+        <!-- Benzerlik Göstergesi -->
+        <div class="similarity-box">
+          <div class="sim-header">
+            <span>Eşleşme Oranı</span>
+            <strong id="sim-percentage">%0.0</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="sim-bar" class="progress-bar-fill"></div>
+          </div>
+          <div
+            style="display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.75rem; color: var(--text-muted);">
+            <span>Kosinüs Skoru: <span id="cosine-score">0.000</span></span>
+            <span>Eşik: <span id="label-threshold">0.38</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ayarlar ve Sistem Detayı -->
+      <div class="card">
+        <div class="card-title">
+          <span>Hassasiyet Ayarları</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-labels">
+            <span>Benzerlik Eşiği (Threshold)</span>
+            <strong id="slider-val" style="color: #60a5fa;">0.38</strong>
+          </div>
+          <input id="range-threshold" type="range" min="0.20" max="0.65" step="0.01" value="0.38"
+            oninput="esikDegistir(this.value)">
+          <span style="font-size: 0.75rem; color: var(--text-muted);">
+            Düşük: Daha esnek tanıma | Yüksek: Çok katı doğrulama
+          </span>
+        </div>
+
+        <ul class="info-list">
+          <li>
+            <span>Yüz Tespiti:</span>
+            <strong>YuNet ONNX (0.23 MB)</strong>
+          </li>
+          <li>
+            <span>Yüz Tanıma / Eşleme:</span>
+            <strong>SFace 128D Embedding</strong>
+          </li>
+          <li>
+            <span>Metrik Türü:</span>
+            <strong>Cosine Similarity (Kosinüs)</strong>
+          </li>
+          <li>
+            <span>Kayıt Dizini:</span>
+            <strong>yüz_tespiti/kayitlar</strong>
+          </li>
+        </ul>
+      </div>
+
+    </aside>
+  </main>
+
+  <div id="toast">Fotoğraf başarıyla kaydedildi!</div>
+
+  <script>
+    // Canlı Durum Polling
+    async function durumGuncelle() {
+      try {
+        const res = await fetch('/api/durum');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // FPS & Yüz Sayısı
+        document.getElementById('val-fps').innerText = data.fps;
+        document.getElementById('val-face-count').innerText = data.toplam_yuz;
+
+        // Hedef Kişi Durumu
+        const avatarBox = document.getElementById('avatar-box');
+        const statusBadge = document.getElementById('target-status');
+        const statusText = document.getElementById('target-status-text');
+        const simPercent = document.getElementById('sim-percentage');
+        const simBar = document.getElementById('sim-bar');
+        const cosineVal = document.getElementById('cosine-score');
+
+        cosineVal.innerText = data.benzerlik;
+        simPercent.innerText = `%${data.yuzde}`;
+        simBar.style.width = `${Math.min(100, Math.max(0, data.yuzde))}%`;
+
+        if (data.hedef_bulundu) {
+          avatarBox.classList.add('match-active');
+          statusBadge.className = 'badge-detected badge-matched';
+          statusText.innerText = 'Hedef Kişi Tespit Edildi!';
+          simBar.style.background = 'linear-gradient(90deg, #10b981, #059669)';
+        } else {
+          avatarBox.classList.remove('match-active');
+          statusBadge.className = 'badge-detected badge-waiting';
+          statusText.innerText = data.toplam_yuz > 0 ? 'Farklı Kişi Algılandı' : 'Hedef Kişi Aranıyor...';
+          simBar.style.background = 'linear-gradient(90deg, #3b82f6, #60a5fa)';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    setInterval(durumGuncelle, 400);
+
+    // Eşik Güncelleme
+    async function esikDegistir(val) {
+      document.getElementById('slider-val').innerText = val;
+      document.getElementById('label-threshold').innerText = val;
+      try {
+        await fetch('/api/esik_guncelle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ esik: parseFloat(val) })
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Fotoğraf Kaydetme
+    async function fotografCek() {
+      try {
+        const res = await fetch('/api/fotograf_kaydet', { method: 'POST' });
+        const data = await res.json();
+        if (data.durum === 'ok') {
+          showToast(`Kare Kaydedildi: ${data.dosya}`);
+        }
+      } catch (err) {
+        showToast('Fotoğraf kaydedilemedi!');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+
+</html>
