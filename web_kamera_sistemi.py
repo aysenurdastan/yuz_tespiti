@@ -16,7 +16,7 @@ app = Flask(__name__)
 
 YUNET_MODEL = "models/face_detection_yunet_2023mar.onnx"
 SFACE_MODEL = "models/face_recognition_sface_2021dec.onnx"
-REFERANS_FOTOGRAF = "benim_fotograf.jpg"
+REFERANS_FOTOGRAF = "fotograf.jpg"
 KAYIT_KLASORU = "kayitlar"
 os.makedirs(KAYIT_KLASORU, exist_ok=True)
 
