@@ -70,7 +70,7 @@ Projeyi bilgisayarınızda çalıştırmadan önce aşağıdaki adımları tamam
    ```
 
 2. **Referans Fotoğraf Ekleyin:**
-   Yüzünüzün net göründüğü bir fotoğrafı projenin ana klasörüne **`benim_fotograf.jpg`** adıyla ekleyin. *(Kişisel gizlilik nedeniyle repoda örnek fotoğraf bulunmamaktadır.)*
+   Yüzünüzün net göründüğü bir fotoğrafı projenin ana klasörüne **`fotograf.jpg`** adıyla ekleyin. *(Kişisel gizlilik nedeniyle repoda örnek fotoğraf bulunmamaktadır.)*
 
 3. **SFace Modelini İndirin:**
    Dosya boyutu sınırı nedeniyle repoya eklenmeyen **`face_recognition_sface_2021dec.onnx`** modelini [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) üzerinden indirip **`models/`** klasörünün içine yerleştirin. *(YuNet tespit modeli depoda hazır olarak bulunmaktadır.)*
